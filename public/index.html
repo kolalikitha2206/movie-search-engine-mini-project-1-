@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineForge - Premium Movie Hub & Search Engine</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i data-lucide="clapperboard" class="brand-icon"></i>
+                <span class="brand-text">CineForge</span>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-view="search">
+                    <i data-lucide="search"></i>
+                    <span>Discover</span>
+                </button>
+                <button class="nav-item" data-view="watchlist">
+                    <i data-lucide="bookmark"></i>
+                    <span>Watchlist</span>
+                </button>
+                <button class="nav-item" data-view="favorites">
+                    <i data-lucide="heart"></i>
+                    <span>Favorites</span>
+                </button>
+                <button class="nav-item" data-view="add-movie">
+                    <i data-lucide="plus-circle"></i>
+                    <span>Add Movie</span>
+                </button>
+                <button class="nav-item" data-view="settings">
+                    <i data-lucide="settings"></i>
+                    <span>Settings</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <p>v1.0.0 &copy; 2026</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <h1 id="view-title">Discover Movies</h1>
+                <div class="header-status">
+                    <span id="api-status-badge" class="badge badge-warning">
+                        <i data-lucide="key-round"></i>
+                        <span>Offline Database Mode</span>
+                    </span>
+                </div>
+            </header>
+
+            <!-- Discover/Search View -->
+            <section id="view-search" class="content-view active">
+                <div class="search-bar-container">
+                    <div class="search-input-wrapper">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="movieSearchInput" placeholder="Search movies by title (e.g., Inception, Interstellar)...">
+                        <button id="searchBtn" class="btn btn-primary">Search</button>
+                    </div>
+                    <div class="filter-wrapper">
+                        <select id="genreFilter" class="form-select">
+                            <option value="">All Genres</option>
+                            <option value="Action">Action</option>
+                            <option value="Adventure">Adventure</option>
+                            <option value="Animation">Animation</option>
+                            <option value="Crime">Crime</option>
+                            <option value="Drama">Drama</option>
+                            <option value="Family">Family</option>
+                            <option value="Sci-Fi">Sci-Fi</option>
+                            <option value="Thriller">Thriller</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="movies-section">
+                    <h2 class="section-title">Local Library & Search Results</h2>
+                    <div id="moviesGrid" class="movies-grid">
+                        <!-- Movie Cards populated dynamically -->
+                        <div class="loading-spinner" id="searchLoading">
+                            <div class="spinner"></div>
+                            <p>Searching movie database...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Watchlist View -->
+            <section id="view-watchlist" class="content-view">
+                <div class="movies-section">
+                    <h2 class="section-title">Your Watchlist</h2>
+                    <div id="watchlistGrid" class="movies-grid">
+                        <!-- Watchlist items loaded dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Favorites View -->
+            <section id="view-favorites" class="content-view">
+                <div class="movies-section">
+                    <h2 class="section-title">Your Favorites</h2>
+                    <div id="favoritesGrid" class="movies-grid">
+                        <!-- Favorites items loaded dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add Custom Movie View -->
+            <section id="view-add-movie" class="content-view">
+                <div class="form-container">
+                    <h2>Add Custom Movie</h2>
+                    <p class="form-subtitle">Create a custom entry in your database. It will immediately appear in search results.</p>
+                    <form id="addMovieForm" class="custom-movie-form">
+                        <div class="form-grid">
+                            <div class="form-group col-span-2">
+                                <label for="formTitle">Movie Title <span class="required">*</span></label>
+                                <input type="text" id="formTitle" class="form-control" placeholder="Enter movie title" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="formYear">Release Year</label>
+                                <input type="text" id="formYear" class="form-control" placeholder="e.g. 2024">
+                            </div>
+                            <div class="form-group">
+                                <label for="formGenre">Genre</label>
+                                <input type="text" id="formGenre" class="form-control" placeholder="e.g. Sci-Fi, Drama">
+                            </div>
+                            <div class="form-group">
+                                <label for="formDirector">Director</label>
+                                <input type="text" id="formDirector" class="form-control" placeholder="e.g. Christopher Nolan">
+                            </div>
+                            <div class="form-group">
+                                <label for="formRating">IMDb Rating</label>
+                                <input type="text" id="formRating" class="form-control" placeholder="e.g. 8.5">
+                            </div>
+                            <div class="form-group col-span-2">
+                                <label for="formActors">Cast / Actors</label>
+                                <input type="text" id="formActors" class="form-control" placeholder="e.g. Leonardo DiCaprio, Cillian Murphy">
+                            </div>
+                            <div class="form-group col-span-2">
+                                <label for="formPoster">Poster Image URL (Optional)</label>
+                                <input type="url" id="formPoster" class="form-control" placeholder="e.g. https://domain.com/poster.jpg">
+                            </div>
+                            <div class="form-group col-span-2">
+                                <label for="formPlot">Plot Details</label>
+                                <textarea id="formPlot" class="form-control" rows="4" placeholder="Brief movie description..."></textarea>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Save Movie</button>
+                            <button type="reset" class="btn btn-secondary">Clear</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section id="view-settings" class="content-view">
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3>OMDb API Configuration</h3>
+                        <p>Configure your OMDb API key to query and cache millions of global movies. Without an API key, CineForge will search local databases only.</p>
+                        <form id="apiKeyForm" class="settings-form">
+                            <div class="form-group">
+                                <label for="settingsApiKey">OMDb API Key</label>
+                                <div class="api-key-input-wrapper">
+                                    <input type="password" id="settingsApiKey" class="form-control" placeholder="Paste your API key here">
+                                    <button type="button" id="toggleApiKeyBtn" class="btn btn-icon">
+                                        <i data-lucide="eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save API Key</button>
+                            <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" class="btn-link">Get a free OMDb API key <i data-lucide="external-link"></i></a>
+                        </form>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Database Statistics</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-value" id="stat-total">0</span>
+                                <span class="stat-label">Total Movies</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="stat-favorites">0</span>
+                                <span class="stat-label">Favorites</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="stat-watchlist">0</span>
+                                <span class="stat-label">Watchlist</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="stat-custom">0</span>
+                                <span class="stat-label">Custom Movies</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Movie Details Modal -->
+    <div id="movieModal" class="modal">
+        <div class="modal-backdrop" onclick="closeModal()"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">
+                <i data-lucide="x"></i>
+            </button>
+            <div class="modal-body">
+                <div class="modal-poster-wrapper">
+                    <img id="modalPoster" src="" alt="Movie Poster">
+                </div>
+                <div class="modal-details">
+                    <h2 id="modalTitle">Movie Title</h2>
+                    <div class="modal-meta">
+                        <span id="modalYear" class="meta-tag">Year</span>
+                        <span id="modalRated" class="meta-tag">Rated</span>
+                        <span id="modalRuntime" class="meta-tag">Runtime</span>
+                        <span id="modalGenre" class="meta-tag font-semibold text-primary">Genre</span>
+                    </div>
+                    <div class="modal-ratings">
+                        <div class="rating-badge">
+                            <i data-lucide="star" class="star-icon"></i>
+                            <span id="modalImdbRating">0.0</span> <span class="rating-label">/10 (IMDb)</span>
+                        </div>
+                        <div class="rating-badge" id="modalMetascoreBadge">
+                            <i data-lucide="award"></i>
+                            <span id="modalMetascore">0</span> <span class="rating-label">Metascore</span>
+                        </div>
+                    </div>
+                    <div class="modal-info-block">
+                        <h4>Plot</h4>
+                        <p id="modalPlot">Plot details go here...</p>
+                    </div>
+                    <div class="modal-info-grid">
+                        <div>
+                            <h4>Director</h4>
+                            <p id="modalDirector">Director name</p>
+                        </div>
+                        <div>
+                            <h4>Cast</h4>
+                            <p id="modalActors">Cast names</p>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button id="modalWatchlistBtn" class="btn btn-outline">
+                            <i data-lucide="bookmark"></i>
+                            <span>Add to Watchlist</span>
+                        </button>
+                        <button id="modalFavoriteBtn" class="btn btn-outline">
+                            <i data-lucide="heart"></i>
+                            <span>Add to Favorites</span>
+                        </button>
+                        <button id="modalDeleteBtn" class="btn btn-danger hidden">
+                            <i data-lucide="trash-2"></i>
+                            <span>Delete Movie</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">
+        <i id="toastIcon" data-lucide="info"></i>
+        <span id="toastMessage">Notification Message</span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
